@@ -1,0 +1,161 @@
+:root {
+  color-scheme: light;
+  --ink: #141412;
+  --paper: #eeedeb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  color: var(--ink);
+  background: var(--paper);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.preview {
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  background: radial-gradient(ellipse at 50% 40%, #faf9f7 10%, #eeedeb 65%, #dedddc);
+}
+
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: clamp(1.25rem, 2.4vw, 2.75rem) clamp(1.25rem, 4.2vw, 5rem);
+}
+
+.wordmark {
+  font-size: clamp(1.05rem, 1.35vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+
+.wordmark sup {
+  font-size: 0.7em;
+}
+
+.reference-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.7em 1.2em;
+  border-radius: 2rem;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.reference-link:hover {
+  background: #353532;
+}
+
+.reference-link:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.cover {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.intro {
+  padding: clamp(1.5rem, 3svh, 3rem) 1rem clamp(2.25rem, 4svh, 3.5rem);
+  text-align: center;
+}
+
+h1 {
+  margin: 0;
+  font: 400 clamp(3.5rem, 6.35vw, 7.75rem) / 0.91 "Times New Roman", Times, serif;
+  letter-spacing: -0.045em;
+}
+
+h1 em {
+  display: block;
+  font-weight: inherit;
+}
+
+.intro p {
+  max-width: 38ch;
+  margin: 1.1rem auto 0;
+  color: #535350;
+  font-size: clamp(1rem, 1.17vw, 1.3rem);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.portrait-frame {
+  position: relative;
+  flex: 1;
+  min-height: 20rem;
+  overflow: hidden;
+  mix-blend-mode: multiply;
+}
+
+.portrait {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: auto;
+  height: 148%;
+  transform: translateX(-50%);
+  filter: contrast(1.05);
+}
+
+@media (max-width: 40rem) {
+  .masthead {
+    padding-inline: 1rem;
+  }
+
+  .reference-link {
+    gap: 0.35em;
+    padding-inline: 0.9em;
+    font-size: 0.8rem;
+  }
+
+  .intro {
+    padding-block: clamp(2rem, 6svh, 4rem) 2rem;
+  }
+
+  .intro p {
+    max-width: 30ch;
+  }
+
+  .portrait {
+    height: 112%;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 32rem) and (max-height: 32rem) {
+  .cover {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+  }
+
+  .intro {
+    align-self: center;
+    padding: 1.25rem;
+  }
+
+  .portrait-frame {
+    min-height: 14rem;
+  }
+
+  .portrait {
+    height: 148%;
+  }
+}
