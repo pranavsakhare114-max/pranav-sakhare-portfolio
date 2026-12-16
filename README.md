@@ -1,6 +1,6 @@
 # Pranav Sakhare portfolio
 
-Phase 1 sets up a Next.js App Router project with React and TypeScript. The starter page displays Pranav’s portrait and links to the supplied homepage mockup.
+A responsive video editing and motion design portfolio built with Next.js, React and TypeScript. The homepage leads to a photographic screening room with four collections and 14 YouTube projects.
 
 ## Run locally
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). Edit `src/app/page.tsx` to change the page and `src/app/globals.css` to change its styling.
+Open [localhost:3000](http://localhost:3000). On a phone or tablet, the navigation adapts to the available width and the cinema controls stay attached to the photographed screen.
 
 ## Check the project
 
@@ -24,9 +24,14 @@ To preview the production build, run `npm start` after stopping the development 
 
 ## Project materials
 
-The [development brief](docs/portfolio-brief.md) contains the design direction, project video links and phase order. The original [homepage mockup](public/assets/references/homepage-reference.png) and [portrait](public/assets/references/pranav-portrait.jpeg) are in `public/assets/references/`.
+The [development brief](docs/portfolio-brief.md) contains the design direction and original project links. The [homepage mockup](public/assets/references/homepage-reference.png), [portrait](public/assets/references/pranav-portrait.jpeg) and [theatre photograph](public/assets/references/theatre-reference.png) are preserved in `public/assets/references/`.
 
-Phase 2 covers the full homepage and navigation. The theatre photograph named `Edited_ Stories Untold.png` is needed for the portfolio reveal, and the Watch Reel button needs a dedicated showreel URL.
+## Updating the portfolio
+
+- Edit the project titles, IDs, formats and availability labels in [projects.ts](src/lib/projects.ts). At verification time YouTube marked `6CAKdo-trEE` private and `UFR_Zu7ewMw` unavailable. Update their labels when access changes.
+- To activate **Watch Reel**, set `SHOWREEL_YOUTUBE_ID` in `.env.local` to the 11-character ID from the dedicated showreel link. Restart the development server or rebuild for production. Until then, Watch Reel offers the cinematic cuts collection.
+- Contact destinations and experience copy are in [InfoPanel.tsx](src/components/InfoPanel.tsx).
+- The cinema mosaic plays when selecting **Portfolio** in the navigation from **Home**. Explore My Work, direct links, browser history and reduced-motion navigation open the photograph immediately. Sections, categories and projects can be linked directly by copying their URL.
 
 ## Downloaded skills
 
