@@ -11,6 +11,7 @@
 
 .accessibleTitle {
   position: absolute;
+  visibility: visible;
   width: 1px;
   height: 1px;
   margin: -1px;
@@ -26,35 +27,34 @@
   container-type: inline-size;
 }
 
-/* The poster and its projected programme share the same camera move. */
-@keyframes enterTheatre {
-  from { opacity: 0.34; transform: translateY(min(7svh, 4.5rem)) scale(0.86); }
-  to { opacity: 1; transform: none; }
+/* The theatre takes over once the portrait has reached black. */
+@keyframes lights-up {
+  from, 65% { opacity: 0; visibility: hidden; }
+  96%, to { opacity: 1; visibility: visible; }
+}
+
+@keyframes settle-projection {
+  from, 65% { transform: translateY(2svh) scale(0.96); }
+  96%, to { transform: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .room { view-timeline: --theatre-arrival block; }
-    .viewport[data-revealing="false"]:not(:focus-within) {
-      animation: enterTheatre 1s cubic-bezier(0.32, 0.08, 0.36, 1) both;
-      animation-timeline: --theatre-arrival;
-      animation-range: entry 0% entry 88%;
-    }
+  .room { animation-name: lights-up; }
+  .viewport[data-revealing="false"] { animation-name: settle-projection; }
+  .room, .viewport {
+    animation-duration: 1s;
+    animation-timing-function: ease-out;
+    animation-fill-mode: both;
+    animation-play-state: paused;
+    animation-delay: var(--camera-time, -1s);
   }
 
-  @supports not (animation-timeline: view()) {
-    .room[data-motion-step="0"] { --approach-remaining: 1; }
-    .room[data-motion-step="1"] { --approach-remaining: 0.7; }
-    .room[data-motion-step="2"] { --approach-remaining: 0.35; }
-    .room[data-motion-step="3"] { --approach-remaining: 0.1; }
-
-    .room[data-motion-step] .viewport[data-revealing="false"]:not(:focus-within) {
-      transition: opacity 320ms ease-out, transform 390ms ease-out;
-    }
-    .room[data-motion-step]:not([data-motion-step="4"]) .viewport[data-revealing="false"]:not(:focus-within) {
-      opacity: calc(1 - 0.66 * var(--approach-remaining));
-      transform: translateY(calc(min(7svh, 4.5rem) * var(--approach-remaining)))
-        scale(calc(1 - 0.14 * var(--approach-remaining)));
+  @supports (animation-timeline: scroll()) {
+    .room, .viewport {
+      animation-play-state: running;
+      animation-delay: 0s;
+      animation-timeline: scroll(root block);
+      animation-range: 0px var(--portrait-scroll);
     }
   }
 }

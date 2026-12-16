@@ -66,11 +66,20 @@ button { cursor: pointer; }
 
 @media (prefers-reduced-motion: no-preference) {
   .site-frame[data-view="home"] .site-header::before { opacity: 0; }
-  .home-scene { --portrait-scroll: 88svh; }
-  .home-scene::after {
-    display: block;
-    height: var(--portrait-scroll);
-    content: "";
+  .opening {
+    --portrait-scroll: min(60svh, 32rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-scene, .opening > #portfolio { grid-area: 1 / 1; }
+  .opening > #portfolio {
+    z-index: 1;
+    align-self: start;
+    margin-top: var(--portrait-scroll);
+  }
+  @supports not (animation-timeline: scroll()) {
+    /* Keep both sections readable until the fallback timeline is available. */
+    .opening:not([data-camera-ready]) { display: block; --portrait-scroll: 0px; }
   }
 }
 .site-header a, .site-header nav { pointer-events: auto; }

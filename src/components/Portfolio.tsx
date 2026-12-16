@@ -95,11 +95,11 @@ export default function Portfolio({ reelId }: { reelId?: string }) {
     window.history.scrollRestoration = "manual";
     const elements = sections.map(id => document.getElementById(id)!);
     const homeSection = elements[0];
+    const opening = homeSection.parentElement!;
     const siteFrame = homeSection.closest<HTMLElement>(".site-frame")!;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const needsMotionSteps = !CSS.supports("animation-timeline: view()");
     const needsCameraTime = !CSS.supports("animation-timeline: scroll()");
-    let lastMotionStep = -1;
+    if (needsCameraTime) opening.dataset.cameraReady = "";
     let cameraTravel = 0;
     let lastCameraTime = -1;
     let starts: number[] = [];
@@ -107,31 +107,22 @@ export default function Portfolio({ reelId }: { reelId?: string }) {
     let viewportHeight = 0;
     function measure() {
       starts = elements.map(element => window.scrollY + element.getBoundingClientRect().top);
-      cameraTravel = homeSection.offsetHeight - homeSection.querySelector("section")!.offsetHeight;
+      cameraTravel = reduceMotion.matches ? 0 : starts[1] - starts[0];
       viewportHeight = window.innerHeight;
       bottom = document.documentElement.scrollHeight - viewportHeight;
     }
     function readScroll() {
-      if (hasDialog(current.current)) return;
       const y = window.scrollY;
       const cameraProgress = cameraTravel > 0 ? Math.min(1, Math.max(0, y / cameraTravel)) : 0;
-      siteFrame.toggleAttribute("data-camera-dark", !reduceMotion.matches && cameraProgress >= 0.71);
+      siteFrame.toggleAttribute("data-camera-dark", cameraProgress >= 0.5);
       if (needsCameraTime && !reduceMotion.matches) {
         const time = Math.round(cameraProgress * 1000);
         if (time !== lastCameraTime) {
-          homeSection.style.setProperty("--camera-time", `-${time}ms`);
+          opening.style.setProperty("--camera-time", `-${time}ms`);
           lastCameraTime = time;
         }
       }
-      // Older browsers interpolate between poses as the theatre enters.
-      if (needsMotionSteps && !reduceMotion.matches && viewportHeight > 0) {
-        const theatreTop = starts[1] - y;
-        const step = Math.max(0, Math.min(4, Math.round(4 * (1 - theatreTop / viewportHeight))));
-        if (step !== lastMotionStep) {
-          elements[1].dataset.motionStep = String(step);
-          lastMotionStep = step;
-        }
-      }
+      if (hasDialog(current.current)) return;
       if (aligned.current) {
         if (Math.abs(y - aligned.current.top) <= 2) {
           aligned.current.moving = false;
@@ -148,6 +139,8 @@ export default function Portfolio({ reelId }: { reelId?: string }) {
         if (starts[index] > readingPoint) break;
         section = sections[index];
       }
+      // In the overlapping opening scenes, follow the photograph as it lights up.
+      if (cameraTravel > 0 && y < starts[1]) section = cameraProgress < 0.81 ? "home" : "portfolio";
       if (bottom > 0 && y >= bottom - 2) section = "contact";
       if (section === current.current.section) return;
       apply({ section });
@@ -169,12 +162,13 @@ export default function Portfolio({ reelId }: { reelId?: string }) {
         setReveal(false);
         if (aligned.current?.moving) window.scrollTo({ top: aligned.current.top, behavior: "instant" });
       }
+      measure();
       readScroll();
     }
     const onHistory = () => visit(viewFromHash(window.location.hash), "history");
     measure();
     if (window.location.hash) visit(viewFromHash(window.location.hash), "initial");
-    else readScroll();
+    readScroll();
     const geometry = new ResizeObserver(() => { measure(); readScroll(); });
     elements.forEach(element => geometry.observe(element));
     window.addEventListener("resize", measure);
@@ -196,6 +190,10 @@ export default function Portfolio({ reelId }: { reelId?: string }) {
       window.removeEventListener("pointerdown", release);
       window.removeEventListener("keydown", releaseOnKey);
       reduceMotion.removeEventListener("change", onMotionPreference);
+      if (needsCameraTime) {
+        delete opening.dataset.cameraReady;
+        opening.style.removeProperty("--camera-time");
+      }
       window.removeEventListener("popstate", onHistory);
       window.removeEventListener("hashchange", onHistory);
       window.history.scrollRestoration = previousRestoration;
@@ -221,11 +219,13 @@ export default function Portfolio({ reelId }: { reelId?: string }) {
       }}>Skip to content</a>
       <Navigation active={active} onNavigate={(section, fromNav) => visit({ section }, "push", fromNav)} />
       <main id="content" tabIndex={-1} className="stage">
-        <div id="home" data-section="home" className="home-scene">
-          <Home onExplore={() => visit({ section: "portfolio" })} onReel={() => visit({ section: "reel" })} />
+        <div className="opening">
+          <div id="home" data-section="home" className="home-scene">
+            <Home onExplore={() => visit({ section: "portfolio" })} onReel={() => visit({ section: "reel" })} />
+          </div>
+          <Theatre reveal={reveal} onRevealEnd={() => setReveal(false)}
+            onCategory={category => visit({ section: "portfolio", category })} />
         </div>
-        <Theatre reveal={reveal} onRevealEnd={() => setReveal(false)}
-          onCategory={category => visit({ section: "portfolio", category })} />
         {sections.filter(isInfo).map(section => (
           <section key={section} id={section} data-section={section} aria-labelledby={`${section}-heading`} className="reading-section">
             <InfoSectionPanel section={section} />
