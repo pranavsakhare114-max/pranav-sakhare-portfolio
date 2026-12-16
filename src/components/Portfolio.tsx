@@ -94,6 +94,9 @@ export default function Portfolio({ reelId }: { reelId?: string }) {
     const previousRestoration = window.history.scrollRestoration;
     window.history.scrollRestoration = "manual";
     const elements = sections.map(id => document.getElementById(id)!);
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const needsMotionSteps = !CSS.supports("animation-timeline: view()");
+    let lastMotionStep = -1;
     let starts: number[] = [];
     let bottom = 0;
     let viewportHeight = 0;
@@ -105,6 +108,16 @@ export default function Portfolio({ reelId }: { reelId?: string }) {
     function readScroll() {
       if (hasDialog(current.current)) return;
       const y = window.scrollY;
+      // Older browsers interpolate between poses as the theatre enters.
+      if (needsMotionSteps && !reduceMotion.matches && viewportHeight > 0) {
+        const theatreTop = starts[1] - y;
+        const step = Math.max(0, Math.min(4, Math.round(4 * (1 - theatreTop / viewportHeight))));
+        if (step !== lastMotionStep) {
+          elements[0].dataset.motionStep = String(step);
+          elements[1].dataset.motionStep = String(step);
+          lastMotionStep = step;
+        }
+      }
       if (aligned.current) {
         if (Math.abs(y - aligned.current.top) <= 2) {
           aligned.current.moving = false;
@@ -136,6 +149,14 @@ export default function Portfolio({ reelId }: { reelId?: string }) {
     function releaseOnKey(event: KeyboardEvent) {
       if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) release();
     }
+    function onMotionPreference() {
+      if (reduceMotion.matches) {
+        expansion.current?.cancel();
+        setReveal(false);
+        if (aligned.current?.moving) window.scrollTo({ top: aligned.current.top, behavior: "instant" });
+      }
+      readScroll();
+    }
     const onHistory = () => visit(viewFromHash(window.location.hash), "history");
     measure();
     if (window.location.hash) visit(viewFromHash(window.location.hash), "initial");
@@ -148,6 +169,7 @@ export default function Portfolio({ reelId }: { reelId?: string }) {
     window.addEventListener("touchstart", release, { passive: true });
     window.addEventListener("pointerdown", release, { passive: true });
     window.addEventListener("keydown", releaseOnKey);
+    reduceMotion.addEventListener("change", onMotionPreference);
     window.addEventListener("popstate", onHistory);
     window.addEventListener("hashchange", onHistory);
     return () => {
@@ -159,6 +181,7 @@ export default function Portfolio({ reelId }: { reelId?: string }) {
       window.removeEventListener("touchstart", release);
       window.removeEventListener("pointerdown", release);
       window.removeEventListener("keydown", releaseOnKey);
+      reduceMotion.removeEventListener("change", onMotionPreference);
       window.removeEventListener("popstate", onHistory);
       window.removeEventListener("hashchange", onHistory);
       window.history.scrollRestoration = previousRestoration;

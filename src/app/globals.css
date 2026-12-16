@@ -61,9 +61,21 @@ button { cursor: pointer; }
   inset: 0;
   content: "";
   background: linear-gradient(to bottom, var(--header-back) 62%, transparent);
-  opacity: 0;
 }
-.site-frame:not([data-view="home"]):not([data-view="reel"]) .site-header::before { opacity: 1; }
+.site-frame[data-view="reel"] .site-header::before { opacity: 0; }
+@keyframes shield-header {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .site-frame[data-view="home"] .site-header::before {
+      animation: shield-header 1s linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 10svh;
+    }
+  }
+}
 .site-header a, .site-header nav { pointer-events: auto; }
 .site-header a { color: inherit; text-decoration: none; }
 .brand, .talk-link {

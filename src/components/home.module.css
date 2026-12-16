@@ -316,3 +316,80 @@
 @media (prefers-reduced-motion: reduce) {
   .explore span { transition: none; }
 }
+
+@keyframes portrait-exit {
+  from { transform: none; }
+  to { transform: translateY(var(--portrait-travel)) scale(1.14); }
+}
+
+@keyframes title-exit {
+  from { transform: none; }
+  to { transform: translateY(-12svh); }
+}
+
+@keyframes backdrop-exit {
+  from { transform: none; }
+  to { transform: translateY(-9svh) scale(1.08); }
+}
+
+@keyframes house-lights-down {
+  from { opacity: 0; transform: scaleY(0.07); }
+  14% { opacity: 1; }
+  to { opacity: 1; transform: scaleY(1.4); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene {
+    --portrait-travel: min(27svh, 17rem);
+  }
+
+  .portraitFrame { transform-origin: 50% 12%; }
+
+  .scene::before {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    content: "";
+    background: linear-gradient(to bottom, transparent, rgb(7 6 3 / 0.12) 24%, rgb(7 6 3 / 0.76) 68%, #070603 99%);
+    opacity: 0;
+    transform-origin: 50% 100%;
+    pointer-events: none;
+  }
+
+  @supports (animation-timeline: view()) {
+    .scene { view-timeline: --home-exit block; }
+
+    .portraitFrame { animation-name: portrait-exit; }
+    .intro { animation-name: title-exit; }
+    .frames { animation-name: backdrop-exit; }
+    .scene::before { animation-name: house-lights-down; }
+
+    .portraitFrame, .intro, .frames, .scene::before {
+      animation-duration: 1s;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --home-exit;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+
+  @supports not (animation-timeline: view()) {
+    [data-motion-step="0"] .scene { --exit: 0; }
+    [data-motion-step="1"] .scene { --exit: 0.25; }
+    [data-motion-step="2"] .scene { --exit: 0.5; }
+    [data-motion-step="3"] .scene { --exit: 0.75; }
+    [data-motion-step="4"] .scene { --exit: 1; }
+
+    [data-motion-step] .portraitFrame {
+      transform: translateY(calc(var(--exit) * var(--portrait-travel))) scale(calc(1 + 0.14 * var(--exit)));
+    }
+    [data-motion-step] .intro { transform: translateY(calc(-12svh * var(--exit))); }
+    [data-motion-step] .frames { transform: translateY(calc(-9svh * var(--exit))) scale(calc(1 + 0.08 * var(--exit))); }
+    [data-motion-step] .scene::before {
+      opacity: min(1, calc(4 * var(--exit)));
+      transform: scaleY(calc(0.07 + 1.33 * var(--exit)));
+    }
+    .portraitFrame, .intro, .frames { transition: transform 250ms ease-out; }
+    .scene::before { transition: opacity 250ms ease-out, transform 250ms ease-out; }
+  }
+}

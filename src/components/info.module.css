@@ -35,6 +35,16 @@
   text-wrap: pretty;
 }
 
+.phrase,
+.piece {
+  display: block;
+}
+
+.phrase {
+  overflow: clip;
+  overflow-clip-margin: 0.15em;
+}
+
 .description,
 .credits dd {
   max-width: 52ch;
@@ -127,6 +137,40 @@
   text-decoration: underline;
   text-underline-offset: 0.18em;
   text-decoration-thickness: 1px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .statement {
+    --enter-y: 0.85em;
+    --duration: 680ms;
+  }
+
+  .phrase + .phrase { --detail-delay: 95ms; }
+  .description { --detail-delay: 80ms; }
+  .credits > div + div { --row-delay: 55ms; }
+  .credits dd { --detail-delay: 55ms; }
+
+  .contacts {
+    --enter-x: -0.85rem;
+    --enter-y: 0;
+  }
+
+  .contacts a:nth-child(2) { --row-delay: 55ms; }
+  .contacts a:nth-child(3) { --row-delay: 110ms; }
+  .contacts .address { --detail-delay: 35ms; }
+  .contacts .arrow { --detail-delay: 70ms; }
+
+  .panel [data-reading-group="waiting"] .piece {
+    opacity: 0.42;
+    transform: translate(var(--enter-x, 0), var(--enter-y, 1.05rem));
+  }
+
+  .panel [data-reading-group="entered"] .piece {
+    transition-property: transform, opacity;
+    transition-duration: var(--duration, 520ms);
+    transition-timing-function: cubic-bezier(0.2, 0.72, 0.2, 1);
+    transition-delay: calc(var(--row-delay, 0ms) + var(--detail-delay, 0ms));
+  }
 }
 
 @media (min-width: 44.01rem) and (max-width: 59rem) {
