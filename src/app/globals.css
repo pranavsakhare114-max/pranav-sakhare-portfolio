@@ -34,7 +34,7 @@ button { cursor: pointer; }
   --header-back: #f0efed;
 }
 .site-frame[data-tone="dark"] {
-  --header-back: #110e0a;
+  --header-back: #070603;
   --nav-color: #faf3e8;
   --nav-surface: rgba(30, 24, 20, 0.95);
   --nav-edge: rgba(239, 220, 186, 0.18);

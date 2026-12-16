@@ -1,12 +1,11 @@
 .room {
-  --frame-gap: clamp(0.65rem, 1.6svh, 1.25rem);
-  --available-height: calc(100svh - var(--header-height) - var(--mobile-nav-space) - 2 * var(--frame-gap));
+  --available-height: calc(100svh - var(--header-height) - var(--mobile-nav-space));
   position: relative;
   display: grid;
   place-items: center;
   min-height: 100svh;
-  padding: calc(var(--header-height) + var(--frame-gap)) var(--frame-gap) calc(var(--mobile-nav-space) + var(--frame-gap));
-  background: radial-gradient(ellipse at 50% 41%, #352719, #19140e 55%, #0b0a08 85%);
+  padding-block: var(--header-height) var(--mobile-nav-space);
+  background: radial-gradient(ellipse at 50% 60%, #171009, #0a0805 62%, #050402);
   color: #fff4db;
 }
 
@@ -32,8 +31,13 @@
 .poster {
   position: relative;
   width: 100%;
-  background: #0c0a07;
-  box-shadow: 0 0 0 1px #cba26a26, 0 14px 50px #0005;
+  /* A soft falloff on both axes blends the still and its mosaic into the room.
+     The fade finishes just inside the margin of the printed artwork. */
+  --edge-fade: transparent, rgb(0 0 0 / 14%) 0.8%, rgb(0 0 0 / 55%) 2.1%,
+    rgb(0 0 0 / 94%) 3.6%, black 4.6%, black 95.4%, rgb(0 0 0 / 94%) 96.4%,
+    rgb(0 0 0 / 55%) 97.9%, rgb(0 0 0 / 14%) 99.2%, transparent;
+  mask-image: linear-gradient(to right, var(--edge-fade)), linear-gradient(to bottom, var(--edge-fade));
+  mask-composite: intersect;
 }
 .photo {
   display: block;
@@ -177,13 +181,13 @@
 }
 
 @media (max-width: 40rem) and (orientation: portrait) {
-  .programme { padding: clamp(1.3rem, 4svh, 2.5rem) clamp(0.35rem, 2vw, 1rem) 0.3rem; }
+  .programme { padding: clamp(1.3rem, 4svh, 2.5rem) clamp(1.1rem, 5vw, 2rem) 0.3rem; }
 }
 
 /* The short dimension sets the photograph's scale in landscape. The programme
    uses the remaining horizontal space instead of covering the poster. */
 @media (orientation: landscape) and (max-height: 36rem) {
-  .room { --frame-gap: clamp(0.35rem, 1.3svh, 0.7rem); }
+  .room { padding-inline: clamp(0.7rem, 2vw, 1.5rem); }
   .viewport {
     --programme-width: clamp(9rem, 30vw, 17rem);
     --aisle: clamp(0.8rem, 3vw, 2.2rem);
