@@ -34,13 +34,13 @@ export default function Home({ onExplore, onReel }: HomeProps) {
       </div>
 
       <div className={styles.intro}>
-        <h1 className={styles.headline} id="home-headline">
+        <h1 className={styles.headline} id="home-headline" tabIndex={-1}>
           Turn thoughts <em>into process.</em>
         </h1>
         <p>Video editor &amp; motion designer, crafting ideas <span>into engaging stories.</span></p>
         <div className={styles.actions}>
           <button className={styles.explore} type="button" onClick={onExplore}>
-            Explore My Work <span aria-hidden="true">→</span>
+            Explore My Work <span aria-hidden="true">↓</span>
           </button>
           <button className={styles.reel} type="button" onClick={onReel}>
             <span className={styles.play} aria-hidden="true" />

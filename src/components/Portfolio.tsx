@@ -2,131 +2,210 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { home, isInfo, pathFor, viewFromHash, type View } from "../lib/navigation";
+import { home, isInfo, pathFor, sections, viewFromHash, type Section, type View } from "../lib/navigation";
 import Home from "./Home";
-import InfoPanel, { type InfoHandle } from "./InfoPanel";
+import InfoSectionPanel from "./InfoPanel";
 import Navigation from "./Navigation";
+import Theatre from "./Theatre";
 
-const Theatre = dynamic(() => import("./Theatre"));
 const ScreeningDialog = dynamic(() => import("./ScreeningDialog"));
 
+function sectionOf(view: View): Section {
+  return view.section === "reel" ? "home" : view.section;
+}
+
+function hasDialog(view: View) {
+  return view.section === "reel" || (view.section === "portfolio" && Boolean(view.category));
+}
+
+function sectionTop(section: Section) {
+  const element = document.getElementById(section);
+  if (!element) return 0;
+  const margin = parseFloat(getComputedStyle(element).scrollMarginTop) || 0;
+  return element.getBoundingClientRect().top + window.scrollY - margin;
+}
+
+function expandPanel(section: Section, origin: DOMRect) {
+  const panel = document.querySelector<HTMLElement>(`[data-info-panel="${section}"]`);
+  if (!panel) return;
+  const target = panel.getBoundingClientRect();
+  const dx = origin.x + origin.width / 2 - target.x - target.width / 2;
+  const dy = origin.y + origin.height / 2 - target.y - target.height / 2;
+  const transform = `translate(${dx}px, ${dy}px) scale(${origin.width / target.width}, ${origin.height / target.height})`;
+  return panel.animate([{ transform, opacity: 0.32 }, { transform: "none", opacity: 1 }], {
+    duration: 460, easing: "cubic-bezier(.22,.72,.16,1)",
+  });
+}
+
 export default function Portfolio({ reelId }: { reelId?: string }) {
-  const [screen, setScreen] = useState({ view: home, entry: 0 });
+  const [view, setView] = useState<View>(home);
   const [reveal, setReveal] = useState(false);
   const current = useRef<View>(home);
-  const sequence = useRef(0);
-  const homeExit = useRef<Animation | null>(null);
-  const info = useRef<InfoHandle>(null);
-  const infoOpener = useRef<HTMLElement | null>(null);
-  const collapsing = useRef(false);
-  const { view } = screen;
+  const aligned = useRef<{ top: number; moving: boolean } | null>(null);
+  const expansion = useRef<Animation | undefined>(undefined);
 
-  const visit = useCallback(async (next: View, mode: "push" | "replace" | "history" = "push", fromNav = false) => {
-    const entry = ++sequence.current;
+  const apply = useCallback((next: View) => {
+    current.current = next;
+    setView(next);
+  }, []);
+
+  const visit = useCallback((next: View, mode: "push" | "replace" | "history" | "initial" = "push", fromNav = false) => {
     const previous = current.current;
     const before = pathFor(previous);
     const after = pathFor(next);
-    homeExit.current?.cancel();
-    homeExit.current = null;
-    if (before === after && !collapsing.current) return;
+    if (before === after && mode === "history") return;
+    const source = sectionOf(previous);
+    const target = sectionOf(next);
+    const openingFromPage = mode === "push" && hasDialog(next) && !hasDialog(previous);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const pixel = fromNav && previous.section === "home" && next.section === "portfolio" && !reduced;
+    const origin = mode === "push" && source === "home" && isInfo(target) && !reduced
+      ? document.querySelector(`[data-portal="${target}"]`)?.getBoundingClientRect() : undefined;
+    expansion.current?.cancel();
 
-    const pixel = fromNav && previous.section === "home" && next.section === "portfolio"
-      && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (info.current) {
-      collapsing.current = true;
-      await info.current.collapse();
-    } else if (pixel) {
-      const scene = document.querySelector<HTMLElement>(".home-scene");
-      homeExit.current = scene?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: "both" }) ?? null;
-      await homeExit.current?.finished.catch(() => {});
-    }
-    if (entry !== sequence.current) return;
-    collapsing.current = false;
-    if (before !== after && mode === "push") {
-      window.history.pushState({ psPreviousView: before }, "", `#${after}`);
+    // Store where a film was opened so Back returns to the same point in the room.
+    const savedTop = mode === "history" ? window.history.state?.psScrollTop : undefined;
+    if (mode === "push" && before !== after) {
+      const returnPath = openingFromPage ? target : before;
+      const returnUrl = returnPath === before ? window.location.href : `#${returnPath}`;
+      window.history.replaceState({ psPreviousView: window.history.state?.psPreviousView, psScrollTop: window.scrollY }, "", returnUrl);
+      window.history.pushState({ psPreviousView: returnPath }, "", `#${after}`);
     } else if (mode === "replace") {
       window.history.replaceState(null, "", `#${after}`);
     }
-    if (isInfo(next.section) && document.activeElement instanceof HTMLElement) {
-      infoOpener.current = document.activeElement;
-    }
-    current.current = next;
-    setReveal(pixel);
-    setScreen({ view: next, entry });
-    window.scrollTo(0, 0);
 
-    if (isInfo(previous.section) && !isInfo(next.section)) {
-      window.requestAnimationFrame(() => {
-        if (entry !== sequence.current) return;
-        const opener = infoOpener.current;
-        const focus = opener?.isConnected ? opener : document.querySelector<HTMLElement>(".section-nav [aria-current]");
-        focus?.focus({ preventScroll: true });
-      });
+    apply(next);
+    setReveal(pixel);
+    const sameBackdrop = openingFromPage || (source === target && (hasDialog(previous) || hasDialog(next)));
+    if (mode === "initial" || !sameBackdrop || typeof savedTop === "number") {
+      const desired = typeof savedTop === "number" ? savedTop : sectionTop(target);
+      const top = Math.max(0, Math.min(desired, document.documentElement.scrollHeight - window.innerHeight));
+      const smooth = mode === "push" && !reduced && !pixel && !origin && !hasDialog(next) && Math.abs(top - window.scrollY) > 2;
+      aligned.current = { top, moving: smooth };
+      window.scrollTo({ top, behavior: smooth ? "smooth" : "instant" });
+      if (origin) expansion.current = expandPanel(target, origin);
     }
-  }, []);
+    if (mode === "push" && !hasDialog(next)) {
+      document.querySelector<HTMLElement>(`#${target} :is(h1, h2)`)?.focus({ preventScroll: true });
+    }
+  }, [apply]);
 
   useEffect(() => {
-    const fromUrl = () => { void visit(viewFromHash(window.location.hash), "history"); };
-    fromUrl();
-    window.addEventListener("popstate", fromUrl);
-    window.addEventListener("hashchange", fromUrl);
+    const previousRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    const elements = sections.map(id => document.getElementById(id)!);
+    let starts: number[] = [];
+    let bottom = 0;
+    let viewportHeight = 0;
+    function measure() {
+      starts = elements.map(element => window.scrollY + element.getBoundingClientRect().top);
+      viewportHeight = window.innerHeight;
+      bottom = document.documentElement.scrollHeight - viewportHeight;
+    }
+    function readScroll() {
+      if (hasDialog(current.current)) return;
+      const y = window.scrollY;
+      if (aligned.current) {
+        if (Math.abs(y - aligned.current.top) <= 2) {
+          aligned.current.moving = false;
+          return;
+        }
+        if (aligned.current.moving) return;
+        aligned.current = null;
+      }
+      // Move the reading point from the top of the first screen to the bottom
+      // of the last, so even short sections get a turn in the navigation.
+      const readingPoint = bottom > 0 ? y + viewportHeight * y / bottom : 0;
+      let section: Section = "home";
+      for (let index = 1; index < starts.length; index++) {
+        if (starts[index] > readingPoint) break;
+        section = sections[index];
+      }
+      if (bottom > 0 && y >= bottom - 2) section = "contact";
+      if (section === current.current.section) return;
+      apply({ section });
+      setReveal(false);
+      window.history.replaceState(null, "", `#${section}`);
+    }
+    function release() {
+      if (!hasDialog(current.current)) {
+        aligned.current = null;
+        expansion.current?.cancel();
+      }
+    }
+    function releaseOnKey(event: KeyboardEvent) {
+      if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) release();
+    }
+    const onHistory = () => visit(viewFromHash(window.location.hash), "history");
+    measure();
+    if (window.location.hash) visit(viewFromHash(window.location.hash), "initial");
+    else readScroll();
+    const geometry = new ResizeObserver(() => { measure(); readScroll(); });
+    elements.forEach(element => geometry.observe(element));
+    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", readScroll, { passive: true });
+    window.addEventListener("wheel", release, { passive: true });
+    window.addEventListener("touchstart", release, { passive: true });
+    window.addEventListener("pointerdown", release, { passive: true });
+    window.addEventListener("keydown", releaseOnKey);
+    window.addEventListener("popstate", onHistory);
+    window.addEventListener("hashchange", onHistory);
     return () => {
-      ++sequence.current;
-      homeExit.current?.cancel();
-      window.removeEventListener("popstate", fromUrl);
-      window.removeEventListener("hashchange", fromUrl);
+      geometry.disconnect();
+      expansion.current?.cancel();
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", readScroll);
+      window.removeEventListener("wheel", release);
+      window.removeEventListener("touchstart", release);
+      window.removeEventListener("pointerdown", release);
+      window.removeEventListener("keydown", releaseOnKey);
+      window.removeEventListener("popstate", onHistory);
+      window.removeEventListener("hashchange", onHistory);
+      window.history.scrollRestoration = previousRestoration;
     };
-  }, [visit]);
+  }, [apply, visit]);
 
-  function back() {
-    const previous = window.history.state?.psPreviousView;
+  function closeScreening() {
     let parent = home;
     if (view.section === "portfolio") {
       parent = view.videoId ? { section: "portfolio", category: view.category } : { section: "portfolio" };
-    } else if (isInfo(view.section) && typeof previous === "string") {
-      parent = viewFromHash(previous);
     }
-    if (previous === pathFor(parent)) window.history.back();
-    else void visit(parent, "replace");
+    if (window.history.state?.psPreviousView === pathFor(parent)) window.history.back();
+    else visit(parent, "replace");
   }
 
   const portfolio = view.section === "portfolio";
-  const reel = view.section === "reel";
-  const active = view.section === "reel" ? "home" : view.section;
+  const active = sectionOf(view);
   return (
-    <div className="site-frame" data-view={view.section} data-tone={portfolio ? "dark" : "light"}
-      onKeyDown={(event) => { if (event.key === "Escape" && isInfo(view.section)) back(); }}>
+    <div className="site-frame" data-view={view.section} data-tone={portfolio ? "dark" : "light"}>
       <a className="skip-link" href="#content" onClick={(event) => {
         event.preventDefault();
         document.getElementById("content")?.focus();
       }}>Skip to content</a>
-      <Navigation active={active} onNavigate={(section, fromNav) => void visit({ section }, "push", fromNav)} />
+      <Navigation active={active} onNavigate={(section, fromNav) => visit({ section }, "push", fromNav)} />
       <main id="content" tabIndex={-1} className="stage">
-        {portfolio ? (
-          <Theatre
-            imageUrl="/assets/theatre.webp"
-            reveal={reveal}
-            onRevealEnd={() => setReveal(false)}
-            onCategory={(category) => void visit({ section: "portfolio", category })}
-          />
-        ) : (
-          <div className="home-scene" inert={isInfo(view.section)}>
-            <Home onExplore={() => void visit({ section: "portfolio" })} onReel={() => void visit({ section: "reel" })} />
-          </div>
-        )}
-        {isInfo(view.section) && <InfoPanel key={screen.entry} ref={info} section={view.section} onBack={back} />}
-        {((portfolio && view.category) || reel) && (
-          <ScreeningDialog
-            category={portfolio ? view.category : undefined}
-            videoId={portfolio ? view.videoId : undefined}
-            isReel={reel}
-            reelId={reelId}
-            onSelect={(videoId) => { if (portfolio) void visit({ ...view, videoId }); }}
-            onClose={back}
-            onBrowse={() => void visit({ section: "portfolio", category: "cinematic-cuts" })}
-          />
-        )}
+        <div id="home" data-section="home" className="home-scene">
+          <Home onExplore={() => visit({ section: "portfolio" })} onReel={() => visit({ section: "reel" })} />
+        </div>
+        <Theatre reveal={reveal} onRevealEnd={() => setReveal(false)}
+          onCategory={category => visit({ section: "portfolio", category })} />
+        {sections.filter(isInfo).map(section => (
+          <section key={section} id={section} data-section={section} aria-labelledby={`${section}-heading`} className="reading-section">
+            <InfoSectionPanel section={section} />
+          </section>
+        ))}
       </main>
+      {hasDialog(view) && (
+        <ScreeningDialog
+          category={portfolio ? view.category : undefined}
+          videoId={portfolio ? view.videoId : undefined}
+          isReel={view.section === "reel"}
+          reelId={reelId}
+          onSelect={videoId => { if (portfolio) visit({ ...view, videoId }); }}
+          onClose={closeScreening}
+          onBrowse={() => visit({ section: "portfolio", category: "cinematic-cuts" })}
+        />
+      )}
     </div>
   );
 }

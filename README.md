@@ -1,6 +1,6 @@
 # Pranav Sakhare portfolio
 
-A responsive video editing and motion design portfolio built with Next.js, React and TypeScript. The homepage leads to a photographic screening room with four collections and 14 YouTube projects.
+A responsive video editing and motion design portfolio built with Next.js, React and TypeScript. Scroll from the homepage through the photographic screening room, About, Experience and Contact. Each of the four film collections has a preview and an in-page player.
 
 ## Run locally
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). On a phone or tablet, the navigation adapts to the available width and the cinema controls stay attached to the photographed screen.
+Open [localhost:3000](http://localhost:3000). The theatre view fits the complete 4:3 photograph to the available space. The gallery adapts from a side-by-side film preview and list to a stacked programme on phones.
 
 ## Check the project
 
@@ -31,7 +31,7 @@ The [development brief](docs/portfolio-brief.md) contains the design direction a
 - Edit the project titles, IDs, formats and availability labels in [projects.ts](src/lib/projects.ts). At verification time YouTube marked `6CAKdo-trEE` private and `UFR_Zu7ewMw` unavailable. Update their labels when access changes.
 - To activate **Watch Reel**, set `SHOWREEL_YOUTUBE_ID` in `.env.local` to the 11-character ID from the dedicated showreel link. Restart the development server or rebuild for production. Until then, Watch Reel offers the cinematic cuts collection.
 - Contact destinations and experience copy are in [InfoPanel.tsx](src/components/InfoPanel.tsx).
-- The cinema mosaic plays when selecting **Portfolio** in the navigation from **Home**. Explore My Work, direct links, browser history and reduced-motion navigation open the photograph immediately. Sections, categories and projects can be linked directly by copying their URL.
+- The cinema mosaic plays when selecting **Portfolio** in the navigation from **Home**. Scrolling or selecting **Explore My Work** brings the photograph into view. The navigation and URL follow the section as you scroll. Sections, categories and projects can be linked directly by copying their URL.
 
 ## Downloaded skills
 

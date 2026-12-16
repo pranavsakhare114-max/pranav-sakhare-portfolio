@@ -62,10 +62,10 @@ export default function Theatre({
   }, [imageUrl, reveal]);
 
   return (
-    <section className={styles.room} aria-labelledby="theatre-title">
-      <h1 ref={title} className={styles.accessibleTitle} id="theatre-title" tabIndex={-1}>Portfolio screening room</h1>
-      <div className={styles.viewport}>
-        <div className={styles.poster} data-revealing={reveal}>
+    <section id="portfolio" data-section="portfolio" className={styles.room} aria-labelledby="theatre-title">
+      <h2 ref={title} className={styles.accessibleTitle} id="theatre-title" tabIndex={-1}>Portfolio screening room</h2>
+      <div className={styles.viewport} data-revealing={reveal}>
+        <div className={styles.poster}>
           <img
             ref={photograph}
             className={styles.photo}
@@ -73,9 +73,13 @@ export default function Theatre({
             width={1448}
             height={1086}
             decoding="async"
+            loading="lazy"
             alt="Pranav stands in the cinema aisle facing a screen titled Edited by p.r.n.av."
           />
           <canvas ref={art} className={styles.art} aria-hidden="true" />
+        </div>
+        <div className={styles.programme} id="screening-programme">
+          <h3 className={styles.programmeTitle}>Screening programme</h3>
           <div className={styles.categories} role="group" aria-label="Portfolio categories" inert={reveal}>
             {categories.map((category, index) => (
               <button

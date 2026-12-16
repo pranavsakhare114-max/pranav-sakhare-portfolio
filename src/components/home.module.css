@@ -247,7 +247,7 @@
 
 @media (hover: hover) {
   .explore:hover { background: #343434; }
-  .explore:hover span { transform: translateX(2px); }
+  .explore:hover span { transform: translateY(2px); }
   .reel:hover, .social:hover > :last-child { text-decoration: underline; text-underline-offset: 3px; }
 }
 

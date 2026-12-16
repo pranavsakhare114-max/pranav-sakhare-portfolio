@@ -31,10 +31,10 @@ button { cursor: pointer; }
   --nav-selected: #fff;
   --talk-color: white;
   --talk-surface: #10100e;
+  --header-back: #f0efed;
 }
 .site-frame[data-tone="dark"] {
-  color-scheme: dark;
-  background: #100d09;
+  --header-back: #110e0a;
   --nav-color: #faf3e8;
   --nav-surface: rgba(30, 24, 20, 0.95);
   --nav-edge: rgba(239, 220, 186, 0.18);
@@ -43,7 +43,7 @@ button { cursor: pointer; }
   --talk-surface: #f2e9d9;
 }
 .site-header {
-  position: absolute;
+  position: fixed;
   z-index: 5;
   inset: 0 0 auto;
   height: var(--header-height);
@@ -55,6 +55,15 @@ button { cursor: pointer; }
   color: var(--nav-color);
   pointer-events: none;
 }
+.site-header::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  background: linear-gradient(to bottom, var(--header-back) 62%, transparent);
+  opacity: 0;
+}
+.site-frame:not([data-view="home"]):not([data-view="reel"]) .site-header::before { opacity: 1; }
 .site-header a, .site-header nav { pointer-events: auto; }
 .site-header a { color: inherit; text-decoration: none; }
 .brand, .talk-link {
@@ -103,10 +112,12 @@ button { cursor: pointer; }
 .talk-link:hover { opacity: 0.85; }
 .talk-link:focus-visible { outline-color: var(--nav-color); }
 .stage, .home-scene { position: relative; }
-.stage { min-height: 100svh; overflow: clip; }
+.stage { min-height: 100svh; overflow-x: clip; }
 .home-scene { overflow: clip; }
+.reading-section { scroll-margin-top: var(--header-height); }
+#home-headline:focus { outline: none; }
 .skip-link {
-  position: absolute;
+  position: fixed;
   z-index: 10;
   top: 0.5rem;
   left: 0.5rem;
