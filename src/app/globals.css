@@ -66,8 +66,12 @@ button { cursor: pointer; }
 
 @media (prefers-reduced-motion: no-preference) {
   .site-frame[data-view="home"] .site-header::before { opacity: 0; }
+  .site-header::before { transition: opacity 320ms ease-out; }
+  .site-header .brand, .section-nav, .site-header .talk-link {
+    transition: color 320ms ease-out, background-color 320ms ease-out, border-color 320ms ease-out;
+  }
   .opening {
-    --portrait-scroll: min(60svh, 32rem);
+    --portrait-scroll: min(76svh, 40.5rem);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
   }

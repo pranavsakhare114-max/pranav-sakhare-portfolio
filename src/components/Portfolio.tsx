@@ -43,6 +43,7 @@ export default function Portfolio({ reelId }: { reelId?: string }) {
   const current = useRef<View>(home);
   const aligned = useRef<{ top: number; moving: boolean } | null>(null);
   const expansion = useRef<Animation | undefined>(undefined);
+  const projectionFade = useRef<Animation | undefined>(undefined);
 
   const apply = useCallback((next: View) => {
     current.current = next;
@@ -62,6 +63,7 @@ export default function Portfolio({ reelId }: { reelId?: string }) {
     const origin = mode === "push" && source === "home" && isInfo(target) && !reduced
       ? document.querySelector(`[data-portal="${target}"]`)?.getBoundingClientRect() : undefined;
     expansion.current?.cancel();
+    projectionFade.current?.cancel();
 
     // Store where a film was opened so Back returns to the same point in the room.
     const savedTop = mode === "history" ? window.history.state?.psScrollTop : undefined;
@@ -95,18 +97,21 @@ export default function Portfolio({ reelId }: { reelId?: string }) {
     window.history.scrollRestoration = "manual";
     const elements = sections.map(id => document.getElementById(id)!);
     const homeSection = elements[0];
+    const projection = elements[1].querySelector<HTMLElement>("[data-revealing]")!;
     const opening = homeSection.parentElement!;
     const siteFrame = homeSection.closest<HTMLElement>(".site-frame")!;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const needsCameraTime = !CSS.supports("animation-timeline: scroll()");
     if (needsCameraTime) opening.dataset.cameraReady = "";
     let cameraTravel = 0;
+    let previousY = window.scrollY;
     let lastCameraTime = -1;
     let starts: number[] = [];
     let bottom = 0;
     let viewportHeight = 0;
     function measure() {
-      starts = elements.map(element => window.scrollY + element.getBoundingClientRect().top);
+      previousY = window.scrollY;
+      starts = elements.map(element => previousY + element.getBoundingClientRect().top);
       cameraTravel = reduceMotion.matches ? 0 : starts[1] - starts[0];
       viewportHeight = window.innerHeight;
       bottom = document.documentElement.scrollHeight - viewportHeight;
@@ -114,7 +119,20 @@ export default function Portfolio({ reelId }: { reelId?: string }) {
     function readScroll() {
       const y = window.scrollY;
       const cameraProgress = cameraTravel > 0 ? Math.min(1, Math.max(0, y / cameraTravel)) : 0;
-      siteFrame.toggleAttribute("data-camera-dark", cameraProgress >= 0.5);
+      siteFrame.toggleAttribute("data-camera-dark", cameraProgress >= 0.34);
+      // Let the projection finish brightening even when a quick swipe ends.
+      const lightsUp = cameraTravel * 0.51;
+      if (cameraTravel > 0 && previousY < lightsUp && y >= lightsUp && y < starts[1] + viewportHeight) {
+        const exploring = aligned.current?.moving && current.current.section === "portfolio";
+        if ((!aligned.current || exploring) && !hasDialog(current.current)) {
+          projectionFade.current = projection.animate([{ opacity: 0.28 }, { opacity: 1 }], {
+            duration: 1600, easing: "cubic-bezier(.22,.5,.38,1)",
+          });
+        }
+      } else if (previousY >= lightsUp && y < lightsUp) {
+        projectionFade.current?.cancel();
+      }
+      previousY = y;
       if (needsCameraTime && !reduceMotion.matches) {
         const time = Math.round(cameraProgress * 1000);
         if (time !== lastCameraTime) {
@@ -140,7 +158,7 @@ export default function Portfolio({ reelId }: { reelId?: string }) {
         section = sections[index];
       }
       // In the overlapping opening scenes, follow the photograph as it lights up.
-      if (cameraTravel > 0 && y < starts[1]) section = cameraProgress < 0.81 ? "home" : "portfolio";
+      if (cameraTravel > 0 && y < starts[1]) section = cameraProgress < 0.73 ? "home" : "portfolio";
       if (bottom > 0 && y >= bottom - 2) section = "contact";
       if (section === current.current.section) return;
       apply({ section });
@@ -159,6 +177,7 @@ export default function Portfolio({ reelId }: { reelId?: string }) {
     function onMotionPreference() {
       if (reduceMotion.matches) {
         expansion.current?.cancel();
+        projectionFade.current?.cancel();
         setReveal(false);
         if (aligned.current?.moving) window.scrollTo({ top: aligned.current.top, behavior: "instant" });
       }
@@ -183,6 +202,7 @@ export default function Portfolio({ reelId }: { reelId?: string }) {
     return () => {
       geometry.disconnect();
       expansion.current?.cancel();
+      projectionFade.current?.cancel();
       window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", readScroll);
       window.removeEventListener("wheel", release);

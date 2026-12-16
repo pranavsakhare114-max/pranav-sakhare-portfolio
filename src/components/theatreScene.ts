@@ -27,7 +27,7 @@ export function revealMosaic(
   let request = 0;
 
   function step(now: number) {
-    const elapsed = Math.max(0, Math.min(1, (now - start) / 1080));
+    const elapsed = Math.max(0, Math.min(1, (now - start) / 1550));
     if (elapsed >= 1) {
       onFinish();
       return;

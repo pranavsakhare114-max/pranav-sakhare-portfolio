@@ -29,13 +29,13 @@
 
 /* The theatre takes over once the portrait has reached black. */
 @keyframes lights-up {
-  from, 65% { opacity: 0; visibility: hidden; }
-  96%, to { opacity: 1; visibility: visible; }
+  from, 51% { opacity: 0; visibility: hidden; }
+  99%, to { opacity: 1; visibility: visible; }
 }
 
 @keyframes settle-projection {
-  from, 65% { transform: translateY(2svh) scale(0.96); }
-  96%, to { transform: none; }
+  from, 51% { transform: translateY(2svh) scale(0.96); }
+  99%, to { transform: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

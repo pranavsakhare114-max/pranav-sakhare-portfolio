@@ -335,9 +335,11 @@
 }
 
 @keyframes portrait-closeup {
-  from { transform: translate(0, 0) scale(1); }
-  42% { transform: translate(var(--camera-pan), var(--camera-lift)) scale(var(--closeup)); }
-  to { transform: translate(var(--camera-pan), var(--camera-lift)) scale(calc(var(--closeup) + 0.12)); }
+  from {
+    transform: translate(0, 0) scale(1);
+    animation-timing-function: cubic-bezier(0.3, 0.32, 0.37, 1);
+  }
+  52%, to { transform: translate(var(--camera-pan), var(--camera-lift)) scale(var(--closeup)); }
 }
 
 @keyframes title-exit {
@@ -351,8 +353,8 @@
 }
 
 @keyframes fade-to-black {
-  from, 35% { opacity: 0; }
-  64%, to { opacity: 1; }
+  from, 18% { opacity: 0; animation-timing-function: ease-in-out; }
+  50%, to { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
