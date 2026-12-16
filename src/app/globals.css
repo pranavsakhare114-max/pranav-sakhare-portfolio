@@ -33,7 +33,7 @@ button { cursor: pointer; }
   --talk-surface: #10100e;
   --header-back: #f0efed;
 }
-.site-frame[data-tone="dark"] {
+.site-frame[data-tone="dark"], .site-frame[data-view="home"][data-camera-dark] {
   --header-back: #070603;
   --nav-color: #faf3e8;
   --nav-surface: rgba(30, 24, 20, 0.95);
@@ -63,17 +63,14 @@ button { cursor: pointer; }
   background: linear-gradient(to bottom, var(--header-back) 62%, transparent);
 }
 .site-frame[data-view="reel"] .site-header::before { opacity: 0; }
-@keyframes shield-header {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .site-frame[data-view="home"] .site-header::before {
-      animation: shield-header 1s linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0px 10svh;
-    }
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-frame[data-view="home"] .site-header::before { opacity: 0; }
+  .home-scene { --portrait-scroll: 88svh; }
+  .home-scene::after {
+    display: block;
+    height: var(--portrait-scroll);
+    content: "";
   }
 }
 .site-header a, .site-header nav { pointer-events: auto; }

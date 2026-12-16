@@ -247,7 +247,7 @@
 
 @media (hover: hover) {
   .explore:hover { background: #343434; }
-  .explore:hover span { transform: translateY(2px); }
+  .explore:hover span { transform: translateX(3px); }
   .reel:hover, .social:hover > :last-child { text-decoration: underline; text-underline-offset: 3px; }
 }
 
@@ -317,79 +317,86 @@
   .explore span { transition: none; }
 }
 
-@keyframes portrait-exit {
-  from { transform: none; }
-  to { transform: translateY(var(--portrait-travel)) scale(1.14); }
+@keyframes portrait-closeup {
+  from { transform: translate(0, 0) scale(1); }
+  56% { transform: translate(var(--camera-pan), var(--camera-lift)) scale(var(--closeup)); }
+  to { transform: translate(var(--camera-pan), var(--camera-lift)) scale(calc(var(--closeup) + 0.12)); }
 }
 
 @keyframes title-exit {
-  from { transform: none; }
-  to { transform: translateY(-12svh); }
+  from { opacity: 1; transform: none; }
+  33%, to { opacity: 0; transform: translateY(-7svh); }
 }
 
-@keyframes backdrop-exit {
-  from { transform: none; }
-  to { transform: translateY(-9svh) scale(1.08); }
+@keyframes clear-frame {
+  from { opacity: 1; visibility: visible; }
+  33%, to { opacity: 0; visibility: hidden; }
 }
 
-@keyframes house-lights-down {
-  from { opacity: 0; transform: scaleY(0.07); }
-  14% { opacity: 1; }
-  to { opacity: 1; transform: scaleY(1.4); }
+@keyframes fade-to-black {
+  from, 48% { opacity: 0; }
+  92%, to { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .scene {
-    --portrait-travel: min(27svh, 17rem);
+    position: sticky;
+    top: 0;
+    --camera-pan: 0px;
+    --camera-lift: -13svh;
+    --closeup: 2.35;
   }
 
-  .portraitFrame { transform-origin: 50% 12%; }
+  .portraitFrame picture {
+    position: absolute;
+    inset: 0;
+    display: block;
+    transform-origin: 50% 39%;
+    animation-name: portrait-closeup;
+  }
 
   .scene::before {
     position: absolute;
     inset: 0;
     z-index: 2;
     content: "";
-    background: linear-gradient(to bottom, transparent, rgb(7 6 3 / 0.12) 24%, rgb(7 6 3 / 0.76) 68%, #070603 99%);
+    background: #000;
     opacity: 0;
-    transform-origin: 50% 100%;
     pointer-events: none;
+    animation-name: fade-to-black;
   }
 
-  @supports (animation-timeline: view()) {
-    .scene { view-timeline: --home-exit block; }
-
-    .portraitFrame { animation-name: portrait-exit; }
-    .intro { animation-name: title-exit; }
-    .frames { animation-name: backdrop-exit; }
-    .scene::before { animation-name: house-lights-down; }
-
-    .portraitFrame, .intro, .frames, .scene::before {
-      animation-duration: 1s;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: --home-exit;
-      animation-range: exit 0% exit 100%;
-    }
+  .intro { animation-name: title-exit; }
+  .actions, .frames, .collection, .social, .scene::after, .portraitFrame::after {
+    animation-name: clear-frame;
   }
 
-  @supports not (animation-timeline: view()) {
-    [data-motion-step="0"] .scene { --exit: 0; }
-    [data-motion-step="1"] .scene { --exit: 0.25; }
-    [data-motion-step="2"] .scene { --exit: 0.5; }
-    [data-motion-step="3"] .scene { --exit: 0.75; }
-    [data-motion-step="4"] .scene { --exit: 1; }
-
-    [data-motion-step] .portraitFrame {
-      transform: translateY(calc(var(--exit) * var(--portrait-travel))) scale(calc(1 + 0.14 * var(--exit)));
-    }
-    [data-motion-step] .intro { transform: translateY(calc(-12svh * var(--exit))); }
-    [data-motion-step] .frames { transform: translateY(calc(-9svh * var(--exit))) scale(calc(1 + 0.08 * var(--exit))); }
-    [data-motion-step] .scene::before {
-      opacity: min(1, calc(4 * var(--exit)));
-      transform: scaleY(calc(0.07 + 1.33 * var(--exit)));
-    }
-    .portraitFrame, .intro, .frames { transition: transform 250ms ease-out; }
-    .scene::before { transition: opacity 250ms ease-out, transform 250ms ease-out; }
+  .portraitFrame picture, .intro, .actions, .frames, .collection, .social,
+  .scene::before, .scene::after, .portraitFrame::after {
+    animation-duration: 1s;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    /* Browsers without native scroll timelines scrub the same keyframes. */
+    animation-play-state: paused;
+    animation-delay: var(--camera-time, 0ms);
   }
+
+  @supports (animation-timeline: scroll()) {
+    .portraitFrame picture, .intro, .actions, .frames, .collection, .social,
+    .scene::before, .scene::after, .portraitFrame::after {
+      animation-delay: 0s;
+      animation-play-state: running;
+      animation-timeline: scroll(root block);
+      animation-range: 0px var(--portrait-scroll);
+    }
+  }
+}
+
+@media (max-width: 46rem) {
+  .scene { --closeup: 1.95; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (orientation: landscape) and (min-width: 32rem) and (max-height: 33rem) {
+  .scene { --camera-pan: -24vw; --camera-lift: 0svh; }
+  .portraitFrame { overflow: visible; }
 }

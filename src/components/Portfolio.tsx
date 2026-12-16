@@ -94,26 +94,40 @@ export default function Portfolio({ reelId }: { reelId?: string }) {
     const previousRestoration = window.history.scrollRestoration;
     window.history.scrollRestoration = "manual";
     const elements = sections.map(id => document.getElementById(id)!);
+    const homeSection = elements[0];
+    const siteFrame = homeSection.closest<HTMLElement>(".site-frame")!;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const needsMotionSteps = !CSS.supports("animation-timeline: view()");
+    const needsCameraTime = !CSS.supports("animation-timeline: scroll()");
     let lastMotionStep = -1;
+    let cameraTravel = 0;
+    let lastCameraTime = -1;
     let starts: number[] = [];
     let bottom = 0;
     let viewportHeight = 0;
     function measure() {
       starts = elements.map(element => window.scrollY + element.getBoundingClientRect().top);
+      cameraTravel = homeSection.offsetHeight - homeSection.querySelector("section")!.offsetHeight;
       viewportHeight = window.innerHeight;
       bottom = document.documentElement.scrollHeight - viewportHeight;
     }
     function readScroll() {
       if (hasDialog(current.current)) return;
       const y = window.scrollY;
+      const cameraProgress = cameraTravel > 0 ? Math.min(1, Math.max(0, y / cameraTravel)) : 0;
+      siteFrame.toggleAttribute("data-camera-dark", !reduceMotion.matches && cameraProgress >= 0.71);
+      if (needsCameraTime && !reduceMotion.matches) {
+        const time = Math.round(cameraProgress * 1000);
+        if (time !== lastCameraTime) {
+          homeSection.style.setProperty("--camera-time", `-${time}ms`);
+          lastCameraTime = time;
+        }
+      }
       // Older browsers interpolate between poses as the theatre enters.
       if (needsMotionSteps && !reduceMotion.matches && viewportHeight > 0) {
         const theatreTop = starts[1] - y;
         const step = Math.max(0, Math.min(4, Math.round(4 * (1 - theatreTop / viewportHeight))));
         if (step !== lastMotionStep) {
-          elements[0].dataset.motionStep = String(step);
           elements[1].dataset.motionStep = String(step);
           lastMotionStep = step;
         }

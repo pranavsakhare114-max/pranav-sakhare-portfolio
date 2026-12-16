@@ -40,7 +40,7 @@ export default function Home({ onExplore, onReel }: HomeProps) {
         <p>Video editor &amp; motion designer, crafting ideas <span>into engaging stories.</span></p>
         <div className={styles.actions}>
           <button className={styles.explore} type="button" onClick={onExplore}>
-            Explore My Work <span aria-hidden="true">↓</span>
+            Explore My Work <span aria-hidden="true">→</span>
           </button>
           <button className={styles.reel} type="button" onClick={onReel}>
             <span className={styles.play} aria-hidden="true" />
