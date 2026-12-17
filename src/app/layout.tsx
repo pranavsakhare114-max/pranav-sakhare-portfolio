@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import "./globals.css";
@@ -12,11 +11,6 @@ const display = localFont({
   display: "swap",
   fallback: ["Times New Roman", "serif"],
 });
-
-export const metadata: Metadata = {
-  title: "Pranav Sakhare — Video Editor & Motion Designer",
-  description: "Explore Pranav Sakhare’s video editing and motion design portfolio, from finance content and brand ads to motion graphics and cinematic cuts.",
-};
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

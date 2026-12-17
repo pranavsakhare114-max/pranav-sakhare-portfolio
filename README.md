@@ -28,6 +28,7 @@ The [development brief](docs/portfolio-brief.md) contains the design direction a
 
 ## Updating the portfolio
 
+- Link previews use the production domain supplied by Vercel. To use a custom domain as the canonical URL, set `SITE_URL` to its full HTTPS origin before building.
 - Edit the project titles, IDs, formats and availability labels in [projects.ts](src/lib/projects.ts). At verification time YouTube marked `6CAKdo-trEE` private and `UFR_Zu7ewMw` unavailable. Update their labels when access changes.
 - To activate **Watch Reel**, set `SHOWREEL_YOUTUBE_ID` in `.env.local` to the 11-character ID from the dedicated showreel link. Restart the development server or rebuild for production. Until then, Watch Reel offers the cinematic cuts collection.
 - Contact destinations and experience copy are in [InfoPanel.tsx](src/components/InfoPanel.tsx).
