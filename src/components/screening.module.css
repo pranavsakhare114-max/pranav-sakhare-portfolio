@@ -196,7 +196,15 @@
 .screening .header { padding-bottom: var(--gutter); }
 .dialog[data-mode="player"] .title { max-width: 42ch; font-size: clamp(1.3rem, 3vw, 2.15rem); letter-spacing: -0.04em; line-height: 1.08; }
 .dialog[data-mode="player"] .count { color: #c4c5bd; }
-.back, .browse {
+.youtubeLink {
+  display: inline-block;
+  margin-top: 0.4rem;
+  padding-block: 0.3rem;
+  color: #cfcec6;
+  font-size: 0.875rem;
+  text-underline-offset: 0.2em;
+}
+.back {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
@@ -217,10 +225,6 @@
   aspect-ratio: 9/16;
 }
 .playerFrame iframe { display: block; width: 100%; height: 100%; border: 0; }
-.dialog[data-mode="reel"] { width: min(31rem, calc(100% - 2rem)); }
-.dialog[data-mode="reel"] .header { padding-bottom: 0; }
-.dialog[data-mode="reel"] .title { max-width: 9ch; }
-.browse { margin: 1.25rem var(--gutter) var(--gutter); text-decoration: underline; text-underline-offset: 0.24em; }
 
 @media (hover: hover) {
   .row:hover .rowTitle, .back:hover { text-decoration: underline; text-underline-offset: 0.18em; }

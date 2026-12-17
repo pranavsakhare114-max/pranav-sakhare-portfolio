@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Portfolio from "../components/Portfolio";
+import { showreel, type Project } from "../lib/projects";
 
 const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
 const defaultOrigin = vercelHost
@@ -51,8 +52,10 @@ const profile = {
 };
 
 export default function Page() {
-  const reel = process.env.SHOWREEL_YOUTUBE_ID;
-  const reelId = reel && /^[\w-]{11}$/.test(reel) ? reel : undefined;
+  const override = process.env.SHOWREEL_YOUTUBE_ID;
+  const reel: Project = override && override !== showreel.id && /^[\w-]{11}$/.test(override)
+    ? { id: override, title: showreel.title, format: "horizontal" }
+    : showreel;
 
   return (
     <>
@@ -60,7 +63,7 @@ export default function Page() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(profile).replace(/</g, "\\u003c") }}
       />
-      <Portfolio reelId={reelId} />
+      <Portfolio reel={reel} />
     </>
   );
 }

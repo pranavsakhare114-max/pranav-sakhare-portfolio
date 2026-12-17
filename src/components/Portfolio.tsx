@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { home, isInfo, pathFor, sections, viewFromHash, type Section, type View } from "../lib/navigation";
+import type { Project } from "../lib/projects";
 import Home from "./Home";
 import InfoSectionPanel from "./InfoPanel";
 import Navigation from "./Navigation";
@@ -37,7 +38,7 @@ function expandPanel(section: Section, origin: DOMRect) {
   });
 }
 
-export default function Portfolio({ reelId }: { reelId?: string }) {
+export default function Portfolio({ reel }: { reel: Project }) {
   const [view, setView] = useState<View>(home);
   const [reveal, setReveal] = useState(false);
   const current = useRef<View>(home);
@@ -256,11 +257,9 @@ export default function Portfolio({ reelId }: { reelId?: string }) {
         <ScreeningDialog
           category={portfolio ? view.category : undefined}
           videoId={portfolio ? view.videoId : undefined}
-          isReel={view.section === "reel"}
-          reelId={reelId}
+          reel={view.section === "reel" ? reel : undefined}
           onSelect={videoId => { if (portfolio) visit({ ...view, videoId }); }}
           onClose={closeScreening}
-          onBrowse={() => visit({ section: "portfolio", category: "cinematic-cuts" })}
         />
       )}
     </div>

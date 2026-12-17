@@ -7,11 +7,9 @@ import styles from "./screening.module.css";
 type ScreeningDialogProps = {
   category?: CategorySlug;
   videoId?: string;
-  isReel?: boolean;
-  reelId?: string;
+  reel?: Project;
   onSelect: (id: string) => void;
   onClose: () => void;
-  onBrowse: () => void;
 };
 
 const accessLabels = {
@@ -136,7 +134,7 @@ function VideoPlayer({ project }: { project: Project }) {
 }
 
 export default function ScreeningDialog({
-  category, videoId, isReel = false, reelId, onSelect, onClose, onBrowse,
+  category, videoId, reel, onSelect, onClose,
 }: ScreeningDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -146,12 +144,10 @@ export default function ScreeningDialog({
   }>();
   const titleId = useId();
   const collection = categories.find((entry) => entry.slug === category);
-  const project: Project | undefined = isReel && reelId
-    ? { id: reelId, title: "Showreel", format: "horizontal" }
-    : collection?.projects.find((entry) => entry.id === videoId);
+  const project = reel ?? collection?.projects.find((entry) => entry.id === videoId);
   const projectId = project?.id;
-  const gallery = !project && !isReel && collection;
-  const title = project?.title ?? (isReel ? "Showreel coming soon." : collection?.title);
+  const gallery = !project && collection;
+  const title = project?.title ?? collection?.title;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -188,21 +184,31 @@ export default function ScreeningDialog({
     lastVideo.current = projectId;
     dialog.scrollTop = 0;
     headingRef.current?.focus({ preventScroll: true });
-  }, [projectId, category, isReel, returnPoint]);
+  }, [projectId, category, returnPoint]);
 
   const header = (
     <header className={styles.header}>
       <div>
-        {project && !isReel && (
+        {project && !reel && (
           <button type="button" className={styles.back} onClick={onClose}>
             <span aria-hidden="true">←</span> Back to {collection?.title}
           </button>
         )}
         <h2 id={titleId} ref={headingRef} tabIndex={-1} className={styles.title}>{title}</h2>
+        {reel && (
+          <a
+            className={styles.youtubeLink}
+            href={reel.format === "vertical" ? `https://www.youtube.com/shorts/${reel.id}` : `https://www.youtube.com/watch?v=${reel.id}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Watch on YouTube <span aria-hidden="true">↗</span>
+          </a>
+        )}
         {gallery && <p className={styles.count}>{gallery.projects.length} {gallery.projects.length === 1 ? "project" : "projects"}</p>}
         {project?.access && <p className={styles.count}>{accessLabels[project.access]}</p>}
       </div>
-      {(!project || isReel) && <CloseButton onClick={onClose} label={isReel ? "Close showreel" : "Close gallery"} />}
+      {(!project || reel) && <CloseButton onClick={onClose} label={reel ? "Close showreel" : "Close gallery"} />}
     </header>
   );
 
@@ -211,7 +217,7 @@ export default function ScreeningDialog({
       ref={dialogRef}
       className={styles.dialog}
       aria-labelledby={titleId}
-      data-mode={project ? "player" : isReel ? "reel" : "gallery"}
+      data-mode={project ? "player" : "gallery"}
       onCancel={(event) => { event.preventDefault(); onClose(); }}
       onClick={(event) => {
         if (event.target !== event.currentTarget) return;
@@ -233,11 +239,7 @@ export default function ScreeningDialog({
       ) : (
         <div className={styles.screening}>
           {header}
-          {project ? <VideoPlayer project={project} /> : (
-            <button type="button" className={styles.browse} onClick={onBrowse}>
-              Browse Cinematic Cuts <span aria-hidden="true">→</span>
-            </button>
-          )}
+          {project && <VideoPlayer project={project} />}
         </div>
       )}
     </dialog>

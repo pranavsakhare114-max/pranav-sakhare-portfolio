@@ -14,6 +14,12 @@ type Category = {
   projects: Project[];
 };
 
+export const showreel: Project = {
+  id: "miCuHbj1yVQ",
+  title: "Showreel",
+  format: "vertical",
+};
+
 export const categories: Category[] = [
   {
     slug: "talking-head",
